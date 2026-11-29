@@ -1,4 +1,5 @@
 import type { Workspace, WorkspaceRole } from "@/app/generated/prisma/client";
+import { apiKeyEmail } from "@/lib/api-key";
 import { getCurrentUserId } from "@/lib/auth";
 import { prisma } from "@/lib/db/client";
 import { ensureWorkspaceForUser } from "@/lib/workspace";
@@ -31,8 +32,27 @@ export function canManageBilling(role: WorkspaceRole) {
   return role === "OWNER";
 }
 
-export async function getCurrentWorkspaceContext(): Promise<WorkspaceContext | null> {
-  const userId = await getCurrentUserId();
+// The user a valid API key acts as (lib/api-key.ts), or null.
+async function getApiKeyUserId(request: Request): Promise<string | null> {
+  const email = apiKeyEmail(request.headers.get("authorization"));
+  if (!email) return null;
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true },
+  });
+  return user?.id ?? null;
+}
+
+/**
+ * The signed-in user's workspace. A route that passes its `request` also
+ * accepts the API key, for that route only.
+ */
+export async function getCurrentWorkspaceContext(
+  request?: Request
+): Promise<WorkspaceContext | null> {
+  const userId =
+    (await getCurrentUserId()) ??
+    (request ? await getApiKeyUserId(request) : null);
   if (!userId) return null;
 
   const membership = await prisma.workspaceMember.findFirst({
