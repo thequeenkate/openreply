@@ -96,7 +96,7 @@ Copy `.env.example` to `.env` for local work, or set these in Vercel and Railway
 | `EMAIL_FROM` | A sender on a domain you verified in Resend. The placeholder will not deliver. |
 | `ALLOWED_EMAILS` | Optional. Comma-separated allowlist of addresses that may sign in, case insensitive. Unset, anyone who reaches your public URL can request a magic link and gets their own workspace, which is worth closing on an instance you run for yourself. |
 | `EMAIL_SERVER` | Optional. An SMTP URL, for example `smtps://login%40example.com:password@mail.example.com:465`. Set it to send magic links through your own mail server instead of Resend; then `RESEND_API_KEY` is not needed. URL-encode special characters in the user and password (`@` becomes `%40`). Port 465 with `smtps://` is implicit TLS, port 587 with `smtp://` is STARTTLS. |
-| `REPLY_API_KEY` | Optional. A random key of at least 32 characters (`openssl rand -hex 32`) that lets your own tools list, create and edit campaigns at `/api/automations` with the header `Authorization: Bearer <key>`. Deleting campaigns, sign-in, billing and admin still need a browser session. Unset, no key is accepted. |
+| `REPLY_API_KEY` | Optional. A random key of at least 32 characters (`openssl rand -hex 32`) that lets your own tools list, create and edit campaigns at `/api/automations` and list your posts at `/api/instagram/posts` with the header `Authorization: Bearer <key>`. Deleting campaigns, sign-in, billing and admin still need a browser session. Unset, no key is accepted. |
 | `REPLY_API_KEY_EMAIL` | Required with `REPLY_API_KEY`. The sign-in email of the account the key acts as. |
 | `META_GRAPH_API_VERSION` | Graph API version, for example `v25.0`. |
 | `INSTAGRAM_APP_ID` | From the Meta app, see Step 6. |

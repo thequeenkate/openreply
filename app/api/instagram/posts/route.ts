@@ -3,9 +3,13 @@ import { getCurrentWorkspaceId } from "@/lib/auth";
 import { getWorkspaceInstagramAccount } from "@/lib/instagram-accounts";
 import { getAllUserMedia, getUserMedia } from "@/lib/meta/client";
 import { decryptToken } from "@/lib/meta/oauth";
+import { getCurrentWorkspaceContext } from "@/lib/workspace-access";
 
 export async function GET(request: NextRequest) {
-  const workspaceId = await getCurrentWorkspaceId();
+  // Signed in, or the API key (lib/api-key.ts), so your own tools can pick a post.
+  const workspaceId =
+    (await getCurrentWorkspaceId()) ??
+    (await getCurrentWorkspaceContext(request))?.workspaceId;
   if (!workspaceId) {
     return NextResponse.json(
       { success: false, error: "Unauthorized" },
